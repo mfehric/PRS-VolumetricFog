@@ -56,6 +56,7 @@ namespace
         Options options;
         // Sequential by default, so existing commands keep reproducing V0/V1/V2.
         options.settings.threads = 1;
+        options.settings.simd = false;
         for (int i=1; i<argc; ++i)
         {
             const std::string_view key = argv[i];
@@ -79,6 +80,10 @@ namespace
             else if (key=="--schedule")
             {
                 options.settings.schedule = ParseSchedule(value);
+            }
+            else if (key=="--simd")
+            {
+                options.settings.simd = Number<int>(value, 0, 1) != 0;
             }
             else if (key=="--chunk")
             {

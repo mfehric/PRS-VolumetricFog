@@ -68,6 +68,44 @@ efikasnost je ubrzanje podijeljeno brojem niti.
   `static` blokovi nisu jednako teški. Nije posebno provjereno.
 - Na 8 niti su `static` i `dynamic` praktično isti.
 
+### Intel VTune — Microarchitecture Exploration (8 niti, dynamic, bez SIMD-a)
+
+Isti procesor, VTune 2024.3, `--threads 8 --schedule dynamic --simd 0`, 1000 iteracija
+(komanda se vidi u [Collection info](screenshots/v3-intel-uarch-3-collection-info.png)).
+Jedno pokretanje, vrijednosti su indikativne. Upoređeno s [V1/V2](../v2/README.md).
+
+| Metrika | V1 | V2 | V3 |
+| --- | ---: | ---: | ---: |
+| Elapsed time | 39,08 s | 35,26 s | 10,17 s |
+| Instructions retired | 411,4 mlrd | 352,3 mlrd | 365,0 mlrd |
+| Efektivno fizičkih jezgara | 0,98 od 4 | 0,98 od 4 | **3,45 od 4 (86,3%)** |
+| Efektivno logičkih jezgara | – | – | 6,87 od 8 (85,8%) |
+| Retiring | 64,3% | 60,1% | 72,6% |
+| Front-End Bound | 0,8% | 0,9% | 14,9% |
+| Back-End Bound | 32,7% | 36,6% | 10,8% |
+| Core Bound | 29,5% | 34,0% | 8,7% |
+| Prosječna frekvencija | 4,3 GHz | 4,2 GHz | 3,5 GHz |
+
+- **Iskorištenost jezgara** je sa 0,98 porasla na 3,45 od 4 fizička jezgra. Histogram je
+  pomaknut na 7 do 8 istovremeno aktivnih logičkih procesora (u V1/V2 je bio na 1). To je
+  glavni rezultat paralelizacije.
+- Samo je početak (oko 0,8 s) jednonitan: to je priprema workloada, koja je izvan mjerenja
+  kernela.
+- Core Bound je pao na 8,7%, a Back-End Bound na 10,8%. Front-End Bound je porastao na
+  14,9%. Moguće objašnjenje je da dvije niti na istom fizičkom jezgru (hyperthreading)
+  dijele front-end, ali to nije provjereno.
+- Prosječna frekvencija je pala na 3,5 GHz (sa 4,2 do 4,3 GHz), što je očekivano pri
+  opterećenju svih jezgara i djelimično objašnjava zašto je ubrzanje manje od broja niti.
+- Broj instrukcija je približno isti kao u V2 (365,0 naspram 352,3 mlrd), što potvrđuje da
+  se isti posao samo dijeli na niti.
+- `Visibility` je i dalje glavna funkcija u Bottom-up tabeli (zbir CPU vremena svih niti).
+  Vektorski kapacitet i dalje nije iskorišten, što rješava [V4](../v4/README.md).
+
+Screenshotovi (`screenshots/`): [Summary](screenshots/v3-intel-uarch-1-summary.png),
+[CPU utilization](screenshots/v3-intel-uarch-2-cpu-utilization.png),
+[Collection info](screenshots/v3-intel-uarch-3-collection-info.png),
+[Bottom-up](screenshots/v3-intel-uarch-4-bottomup.png).
+
 ## 4. Ograničenja
 
 - Jedna serija od 1000 iteracija po konfiguraciji. Standardna devijacija pojedinačne
@@ -75,11 +113,10 @@ efikasnost je ubrzanje podijeljeno brojem niti.
 - Plan napajanja je bio Balanced, ne Best performance.
 - Rezultati se odnose samo na ovu mašinu i MSVC. V0/V1 brojevi (Ryzen, GCC) i V2 CSV-ovi
   (druga mašina) nisu uporedivi s ovom tabelom.
-- Vrijeme je mjereno bez profilera. VTune analiza za V3 još nije urađena
-  (screenshotovi idu u `screenshots/`).
+- Vrijeme u tabeli iz poglavlja 3 je mjereno bez profilera. VTune je jedno pokretanje, a
+  njegovo trajanje uključuje trošak profilera.
 
 ## 5. Sljedeće
 
-1. VTune (Microarchitecture Exploration, `--threads 4` ili `8`) za V3.
-2. SIMD (AVX2/FMA): vektorski kapacitet je još 12,6%.
-3. Inline glm operatora i `std::min` u petlji ray marchinga.
+1. SIMD (AVX2): vektorski kapacitet je u V1/V2 bio 12,6% ([V4](../v4/README.md)).
+2. Inline glm operatora i `std::min` u petlji ray marchinga.

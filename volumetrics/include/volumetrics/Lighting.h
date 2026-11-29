@@ -34,6 +34,10 @@ struct VolumetricSettings
     int threads = 0;                                   // 0 = OpenMP default, 1 = sequential
     ParallelSchedule schedule = ParallelSchedule::Static;
     int dynamicChunk = 1;                              // rows per chunk (Dynamic only)
+
+    // CPU vectorization (AVX2, eight pixels at a time, no FMA). Used only when the
+    // processor supports AVX2; otherwise the scalar code runs. Bit-identical output.
+    bool simd = true;
 };
 
 // Plain data shared by the sequential integrator and the OpenGL pass.
