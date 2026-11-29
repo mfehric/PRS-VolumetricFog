@@ -1,4 +1,6 @@
 #include "VolumetricUI.h"
+#include <algorithm>
+#include <thread>
 #include <imgui.h>
 #include <spdlog/spdlog.h>
 
@@ -11,6 +13,31 @@ void CycleVolumetricMode(VolumetricSettings& fog)
                  fog.backend == VolumetricBackend::CPU ? "Volumetric CPU" : "Volumetric GPU");
 }
 
+// CPU parallelization controls. Every combination renders exactly the same image;
+// only the CPU integration time changes.
+static void DrawCpuParallelControls(VolumetricSettings& volumetric)
+{
+    const int hardwareThreads = std::max(1, static_cast<int>(std::thread::hardware_concurrency()));
+    ImGui::SliderInt("CPU threads", &volumetric.threads, 0, hardwareThreads,
+                     volumetric.threads == 0 ? "all (OpenMP default)" : "%d");
+    if (ImGui::IsItemHovered())
+    {
+        ImGui::SetTooltip("1 = sequential, 0 = all available threads.");
+    }
+
+    int schedule = static_cast<int>(volumetric.schedule);
+    if (ImGui::Combo("Row schedule", &schedule, "Static\0Dynamic\0"))
+    {
+        volumetric.schedule = static_cast<ParallelSchedule>(schedule);
+    }
+
+    ImGui::Checkbox("AVX2 (8 pixels at a time)", &volumetric.simd);
+    if (ImGui::IsItemHovered())
+    {
+        ImGui::SetTooltip("Used only if the processor supports AVX2.");
+    }
+}
+
 void DrawVolumetricPanel(VolumetricSettings& volumetric, const VolumetricStats& timing) {
     ImGui::TextUnformatted("Volumetric Light and Fog");
     ImGui::Checkbox("Enable Volumetrics", &volumetric.enabled);
@@ -19,8 +46,12 @@ void DrawVolumetricPanel(VolumetricSettings& volumetric, const VolumetricStats& 
         return;
     }
     int backend = static_cast<int>(volumetric.backend);
-    if (ImGui::Combo("Compute on", &backend, "CPU (sequential)\0GPU\0"))
+    if (ImGui::Combo("Compute on", &backend, "CPU (OpenMP + AVX2)\0GPU\0"))
         volumetric.backend = static_cast<VolumetricBackend>(backend);
+    if (volumetric.backend == VolumetricBackend::CPU)
+    {
+        DrawCpuParallelControls(volumetric);
+    }
     ImGui::SliderFloat("Fog Density", &volumetric.density, 0.0f, 0.2f, "%.3f");
     ImGui::SliderFloat("Fog brightness", &volumetric.ambientIntensity, 0.0f, 0.6f, "%.3f");
     ImGui::ColorEdit3("Fog color", &volumetric.fogColor.x);
