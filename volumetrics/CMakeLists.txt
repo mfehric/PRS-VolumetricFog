@@ -8,6 +8,7 @@ endif()
 option(VOLUMETRICS_BUILD_OPENGL "Build the OpenGL pass DLL (requires host glad target)" ${VOLUMETRICS_BUILD_RENDERER})
 option(VOLUMETRICS_BUILD_BENCHMARK "Build the standalone CPU benchmark" ON)
 option(VOLUMETRICS_PROFILE_SYMBOLS "Keep symbols and frame pointers in Release builds" ON)
+option(VOLUMETRICS_OPENMP "Parallelize the CPU integrator with OpenMP" ON)
 
 if(NOT TARGET glm::glm)
     find_package(glm 1.0.1 CONFIG QUIET)
@@ -40,6 +41,15 @@ target_include_directories(VolumetricCPU PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/incl
 target_link_libraries(VolumetricCPU PUBLIC glm::glm)
 set_target_properties(VolumetricCPU PROPERTIES CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN YES)
 volumetrics_profile_target(VolumetricCPU)
+
+if(VOLUMETRICS_OPENMP)
+    find_package(OpenMP COMPONENTS CXX)
+    if(OpenMP_CXX_FOUND)
+        target_link_libraries(VolumetricCPU PRIVATE OpenMP::OpenMP_CXX)
+    else()
+        message(WARNING "OpenMP not found: the CPU integrator will run on one thread")
+    endif()
+endif()
 
 if(VOLUMETRICS_BUILD_OPENGL)
     if(NOT TARGET glad)

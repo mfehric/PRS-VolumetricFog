@@ -33,9 +33,30 @@ namespace
         return value;
     }
 
+    ParallelSchedule ParseSchedule(std::string_view text)
+    {
+        if (text == "static")
+        {
+            return ParallelSchedule::Static;
+        }
+        if (text == "dynamic")
+        {
+            return ParallelSchedule::Dynamic;
+        }
+        throw std::invalid_argument("Unknown schedule (use static or dynamic): " + std::string(text));
+    }
+
+    const char* ScheduleName(ParallelSchedule schedule)
+    {
+        return schedule == ParallelSchedule::Dynamic ? "dynamic" : "static";
+    }
+
     Options Parse(int argc, char** argv)
     {
         Options options;
+        // Sequential by default, so existing commands keep reproducing V0/V1/V2.
+        options.settings.threads = 1;
+        options.settings.simd = false;
         for (int i=1; i<argc; ++i)
         {
             const std::string_view key = argv[i];
@@ -52,6 +73,22 @@ namespace
             else if (key=="--albedo") options.settings.scatteringAlbedo=Number<float>(value,0,1);
             else if (key=="--anisotropy") options.settings.anisotropy=Number<float>(value,-0.9f,0.9f);
             else if (key=="--max-distance") options.settings.maxDistance=Number<float>(value,0.001f,1000);
+            else if (key=="--threads")
+            {
+                options.settings.threads = Number<int>(value, 0, 1024);
+            }
+            else if (key=="--schedule")
+            {
+                options.settings.schedule = ParseSchedule(value);
+            }
+            else if (key=="--simd")
+            {
+                options.settings.simd = Number<int>(value, 0, 1) != 0;
+            }
+            else if (key=="--chunk")
+            {
+                options.settings.dynamicChunk = Number<int>(value, 1, 100000);
+            }
             else if (key=="--csv") options.csv=value;
             else throw std::invalid_argument("Unknown option: "+std::string(key));
         }

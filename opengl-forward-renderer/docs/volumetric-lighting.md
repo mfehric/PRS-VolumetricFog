@@ -26,7 +26,8 @@ Demo ne učitava Terrain/Bistro niti traži njihove vanjske modele. Bez argument
 Otvoriti zaseban panel **Volumetrics**:
 
 - **Enable Volumetrics**: uključi/isključi efekat; isključivanje zadržava odabrani CPU/GPU backend za sljedeće uključivanje.
-- **Compute on**: **CPU (sequential)** ili **GPU**, vidljivo kada je efekat uključen.
+- **Compute on**: **CPU (OpenMP + AVX2)** ili **GPU**, vidljivo kada je efekat uključen.
+- **CPU threads**, **Row schedule** i **AVX2 (8 pixels at a time)**: vidljivi samo za CPU. Broj niti (1 = sekvencijalno, 0 = sve), raspored redova između niti (Static/Dynamic) i vektorizacija. Slika je ista za sve kombinacije, mijenja se samo vrijeme *CPU integration*.
 - **Fog Density**, **Fog brightness** i **Fog color**: količina, osnovna rasvijetljenost i boja magle.
 - **Volumetric shadows**: uključivanje zaklanjanja directional svjetla geometrijom.
 - **Soft fog preset** vraća izgled meke magle sa jačim konstantnim ambientalnim izvorom; **Window shafts preset** smanjuje taj izvor radi boljeg kontrasta zraka. Preseti ne mijenjaju backend ni on/off stanje.

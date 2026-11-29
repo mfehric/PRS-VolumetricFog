@@ -1,5 +1,6 @@
 #include "../benchmark/Workload.h"
 #include "volumetrics/Ray.h"
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
@@ -156,6 +157,63 @@ int main()
         }
         Require(litPixels>shadowed.size()/50,"fixture contains direct light as well as shadow");
         render(); Require(shadowed==scene.output,"repeatable integration");
+
+        // OpenMP: every thread count and schedule must reproduce the sequential
+        // result bit for bit, because each pixel is computed independently.
+        settings.threads = 1;
+        render();
+        const auto sequential = scene.output;
+        Require(sequential == shadowed, "sequential and default-thread results are identical");
+        bool parallelIdentical = true;
+        for (const int threads : {2, 3, 4, 7, 64})
+        {
+            for (const auto schedule : {ParallelSchedule::Static, ParallelSchedule::Dynamic})
+            {
+                settings.threads = threads;
+                settings.schedule = schedule;
+                settings.dynamicChunk = threads % 2 == 0 ? 1 : 5;
+                std::fill(scene.output.begin(), scene.output.end(), glm::vec4(-1.0f));
+                render();
+                if (scene.output != sequential)
+                {
+                    parallelIdentical = false;
+                    std::cerr << "Mismatch: threads=" << threads << ", schedule="
+                              << (schedule == ParallelSchedule::Dynamic ? "dynamic" : "static") << '\n';
+                }
+            }
+        }
+        Require(parallelIdentical, "all thread counts and schedules match the sequential result");
+
+        // AVX2 (eight pixels per step) must also match the scalar code bit for bit.
+        settings = VolumetricSettings{};
+        settings.threads = 1;
+        settings.simd = false;
+        render();
+        const auto scalar = scene.output;
+        settings.simd = true;
+        std::fill(scene.output.begin(), scene.output.end(), glm::vec4(-1.0f));
+        render();
+        Require(scene.output == scalar, "AVX2 result matches the scalar result");
+        settings.threads = 4;
+        std::fill(scene.output.begin(), scene.output.end(), glm::vec4(-1.0f));
+        render();
+        Require(scene.output == scalar, "AVX2 combined with OpenMP matches the scalar result");
+
+        // Widths that are not a multiple of eight exercise the scalar tail.
+        for (const int oddWidth : {1, 7, 9, 75})
+        {
+            auto odd = benchmark::MakeWindowRoom(oddWidth, 41, 64);
+            VolumetricSettings oddSettings;
+            oddSettings.threads = 1;
+            oddSettings.simd = false;
+            VolumetricCPU::Integrate(odd.frame, oddSettings, oddWidth, 41, odd.sceneDepth, odd.shadowDepth, odd.output);
+            const auto oddScalar = odd.output;
+            oddSettings.simd = true;
+            std::fill(odd.output.begin(), odd.output.end(), glm::vec4(-1.0f));
+            VolumetricCPU::Integrate(odd.frame, oddSettings, oddWidth, 41, odd.sceneDepth, odd.shadowDepth, odd.output);
+            Require(odd.output == oddScalar, "AVX2 matches scalar for a width that is not a multiple of 8");
+        }
+        settings = VolumetricSettings{};
         settings.shadows=false; render();
         double shadowedL=0, unshadowedL=0;
         size_t affected=0;

@@ -2,7 +2,7 @@
 
 Projekat iz predmeta **Paralelni računarski sistemi**, tema **P19: Volumetric Light and Fog**. Nadovezuje se na naš OpenGL forward renderer.
 
-Trenutna prva faza implementira volumetrijsku maglu i svjetlo (snopovi svjetla, "god rays") pomoću **ray marchinga po pikselu**, uz sekvencijalni CPU i odgovarajući GPU režim. CPU paralelizacija nije implementirana. **Froxel** pristup (Wronski 2014, Hillaire 2015), OpenMP i SIMD ostaju plan daljeg razvoja.
+Trenutna prva faza implementira volumetrijsku maglu i svjetlo (snopovi svjetla, "god rays") pomoću **ray marchinga po pikselu**, uz sekvencijalni CPU i odgovarajući GPU režim. CPU verzija je paralelizovana pomoću **OpenMP-a** po redovima slike ([V3 izvještaj](optimization/v3/README.md)). **Froxel** pristup (Wronski 2014, Hillaire 2015) ostaje plan daljeg razvoja. SIMD je opisan u [V4 izvještaju](optimization/v4/README.md).
 
 ## Pokretanje volumetrijskog demoa
 
@@ -12,7 +12,7 @@ Modularni DLL build, samostalni CPU benchmark i integracija u originalni rendere
 
 Nakon builda pokrenuti `TestApp.exe --volumetric-demo` iz foldera `opengl-forward-renderer/build/test-app/` (na Linuxu bez `.exe`). U zasebnom panelu **Volumetrics** uključiti ili isključiti **Enable Volumetrics**, a kada je efekat uključen izabrati **CPU (sequential)** ili **GPU**. Tipka **V** kruži kroz Normal/CPU/GPU. Demo ne zahtijeva Bistro resurse; `--bistro-demo` direktno otvara Bistro kada su njegovi resursi instalirani.
 
-Objedinjena verzija zadržava osnovnu meku maglu i dodaje shadowed directional single scattering. **Soft fog preset** naglašava maglu, a **Window shafts preset** zrake kroz prozore. CPU i GPU koriste isti model; CPU ostaje sekvencijalan, bez OpenMP-a i radnih niti.
+Objedinjena verzija zadržava osnovnu meku maglu i dodaje shadowed directional single scattering. **Soft fog preset** naglašava maglu, a **Window shafts preset** zrake kroz prozore. CPU i GPU koriste isti model; CPU dijeli redove slike na OpenMP niti (`threads` u postavkama, 1 = sekvencijalno) i računa po 8 piksela AVX2 instrukcijama (`simd`), uz isti rezultat.
 
 [Implementacija, build komande, fizikalni model, provjere i ograničenja](opengl-forward-renderer/docs/volumetric-lighting.md). Raniji froxel plan i literatura u nastavku predstavljaju istraživanje i naredne faze.
 

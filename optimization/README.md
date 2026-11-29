@@ -10,6 +10,12 @@ Prva sekvencijalna optimizacija dokumentovana je u
 Druga optimizacija (inline `Visibility`) i Intel VTune mikroarhitekturna analiza
 (Core Bound, ne Memory Bound) su u [V2 izvještaju](v2/README.md).
 
+OpenMP paralelizacija po redovima slike, s mjerenjem ubrzanja po broju niti, je u
+[V3 izvještaju](v3/README.md).
+
+AVX2 vektorizacija (8 piksela odjednom, bit-identičan rezultat) je u
+[V4 izvještaju](v4/README.md).
+
 ```text
 optimization/
   baseline/               stvarni V0 podaci i analiza: pet serija × 1.000 mjerenja
