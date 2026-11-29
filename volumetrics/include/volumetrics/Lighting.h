@@ -8,6 +8,11 @@
 
 enum class VolumetricBackend { CPU, GPU };
 
+// How image rows are distributed over OpenMP threads (CPU backend only).
+//   Static:  equal contiguous blocks of rows, no scheduling overhead.
+//   Dynamic: threads take `dynamicChunk` rows at a time, balances uneven rows.
+enum class ParallelSchedule { Static, Dynamic };
+
 struct VolumetricSettings
 {
     bool enabled = false;
@@ -24,6 +29,11 @@ struct VolumetricSettings
     int steps = 64;
     bool shadows = true;
     float shadowBias = 0.0005f;
+
+    // CPU parallelization. The result is bit-identical for every combination.
+    int threads = 0;                                   // 0 = OpenMP default, 1 = sequential
+    ParallelSchedule schedule = ParallelSchedule::Static;
+    int dynamicChunk = 1;                              // rows per chunk (Dynamic only)
 };
 
 // Plain data shared by the sequential integrator and the OpenGL pass.
@@ -44,8 +54,8 @@ struct VolumetricFrame
 
 namespace VolumetricCPU
 {
-    // Independent pixels/rays: the outer loop here is the future OpenMP boundary.
-    // No GL calls, jobs, threads, OpenMP or explicit SIMD occur in this kernel.
+    // Independent pixels/rays: image rows are distributed over OpenMP threads
+    // (see VolumetricSettings::threads). No GL calls or explicit SIMD occur here.
     VOLUMETRIC_CPU_API void Integrate(const VolumetricFrame& frame, const VolumetricSettings& settings,
                    int width, int height, std::span<const float> sceneDepth,
                    std::span<const float> shadowDepth, std::span<glm::vec4> output);

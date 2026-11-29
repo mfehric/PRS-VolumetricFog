@@ -1,5 +1,6 @@
 #include "../benchmark/Workload.h"
 #include "volumetrics/Ray.h"
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
@@ -156,6 +157,33 @@ int main()
         }
         Require(litPixels>shadowed.size()/50,"fixture contains direct light as well as shadow");
         render(); Require(shadowed==scene.output,"repeatable integration");
+
+        // OpenMP: every thread count and schedule must reproduce the sequential
+        // result bit for bit, because each pixel is computed independently.
+        settings.threads = 1;
+        render();
+        const auto sequential = scene.output;
+        Require(sequential == shadowed, "sequential and default-thread results are identical");
+        bool parallelIdentical = true;
+        for (const int threads : {2, 3, 4, 7, 64})
+        {
+            for (const auto schedule : {ParallelSchedule::Static, ParallelSchedule::Dynamic})
+            {
+                settings.threads = threads;
+                settings.schedule = schedule;
+                settings.dynamicChunk = threads % 2 == 0 ? 1 : 5;
+                std::fill(scene.output.begin(), scene.output.end(), glm::vec4(-1.0f));
+                render();
+                if (scene.output != sequential)
+                {
+                    parallelIdentical = false;
+                    std::cerr << "Mismatch: threads=" << threads << ", schedule="
+                              << (schedule == ParallelSchedule::Dynamic ? "dynamic" : "static") << '\n';
+                }
+            }
+        }
+        Require(parallelIdentical, "all thread counts and schedules match the sequential result");
+        settings = VolumetricSettings{};
         settings.shadows=false; render();
         double shadowedL=0, unshadowedL=0;
         size_t affected=0;
