@@ -4,6 +4,27 @@ Projekat iz predmeta **Paralelni računarski sistemi**, tema **P19: Volumetric L
 
 Trenutna prva faza implementira volumetrijsku maglu i svjetlo (snopovi svjetla, "god rays") pomoću **ray marchinga po pikselu**, uz sekvencijalni CPU i odgovarajući GPU režim. CPU verzija je paralelizovana pomoću **OpenMP-a** po redovima slike ([V3 izvještaj](optimization/v3/README.md)). **Froxel** pristup (Wronski 2014, Hillaire 2015) ostaje plan daljeg razvoja. SIMD je opisan u [V4 izvještaju](optimization/v4/README.md).
 
+## The Forgotten Shrine
+
+Iz foldera `opengl-forward-renderer/build/test-app/` pokrenuti
+`.\TestApp.exe --shrine` za cijeli renderer otvoren na svetištu ili
+`.\TestApp.exe --shrine-demo` za samostalnu scenu. U standardnom pokretanju
+scena je dostupna kroz **Scenes → The Forgotten Shrine**.
+
+**Home** vraća kameru na ulaz, **End** prikazuje pogled s mosta, a **X**
+sakriva ili prikazuje bočni panel. U panelu **Volumetrics** opcija
+**Enable Volumetrics** omogućava poređenje istog kadra sa i bez magle.
+Scena koristi CPU i čuva vlastite postavke magle i sjaja dok se mijenjaju scene.
+
+Mjesečina koristi jedino usmjereno svjetlo i postojeći volumetrijski proračun
+sa sjenama. Lampioni i svjetla uz stepenice koriste lokalna svjetla renderera.
+Samo ova scena crta njihov sjaj i snopove pomoću prozirnih slojeva uz provjeru
+dubine. Efekat prati gustoću i albedo magle, ali ne računa volumetrijske sjene
+lokalnih izvora i ne ulazi u mjerenje CPU integracije.
+Voda koristi animirane odsjaje, a magla je homogena. Svi modeli
+nastaju u rendereru, a [teksture](opengl-forward-renderer/assets/shrine/CREDITS.md)
+su uključene u repozitorij.
+
 ## Pokretanje volumetrijskog demoa
 
 Modularni DLL build, samostalni CPU benchmark i integracija u originalni renderer:

@@ -17,7 +17,6 @@ function(volumetrics_attach_renderer target)
 endfunction()
 
 function(volumetrics_attach_demo target)
-    target_sources(${target} PRIVATE "${VOLUMETRICS_INTEGRATION_DIR}/VolumetricDemoScene.cpp")
     # Run from the executable directory; preserve original renderer assets.
     add_custom_command(TARGET ${target} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory

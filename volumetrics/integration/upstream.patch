@@ -157,25 +157,27 @@
  #include "app/Application.h"
  #include "assets/AssetImporter.h"
  #include "scene/Scene.h"
-@@ -271,6 +272,7 @@
+@@ -271,6 +272,10 @@ void Application::RunFrame(Scene &scene,
      // which EndFrame unbinds to.
      m_renderer->RebindHdrFramebuffer();
      scene.OnPostRender();
++    // Keep panel edits local to scenes that supply their own fog settings.
++    auto* local = dynamic_cast<VolumetricSceneSettings*>(&scene);
++    if (local) local->SwapWith(*m_ui);
 +    m_renderer->RenderVolumetrics(sub, m_ui->volumetric);
      // RenderPostProcess immediately binds its own FBOs and reads the HDR texture
      // by GL texture ID, so the HDR FBO being bound here is not a problem.
      const auto postProcessStart = CpuClock::now();
-@@ -639,6 +641,10 @@
+@@ -299,6 +304,9 @@ void Application::RunFrame(Scene &scene,
+         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+     }
  
- void Application::RunHotKeys()
- {
 +    if (m_input->IsKeyPressed(GLFW_KEY_V))
-+    {
 +        CycleVolumetricMode(m_ui->volumetric);
-+    }
-     if (m_input->IsKeyPressed(GLFW_KEY_F11))
-     {
-         ToggleFullscreen();
++    if (local) local->SwapWith(*m_ui);
+     glfwSwapBuffers(m_window);
+ }
+
 --- a/src/opengl/core/Renderer.cpp
 +++ b/src/opengl/core/Renderer.cpp
 @@ -297,6 +297,8 @@
@@ -233,7 +235,16 @@
  // ─────────────────────────────────────────────────────────────────────────────
 --- a/test-app/CMakeLists.txt
 +++ b/test-app/CMakeLists.txt
-@@ -36,7 +36,8 @@
+@@ -6,6 +6,8 @@ set(CMAKE_CXX_STANDARD 20)
+ # Test application executable
+ add_executable(${PROJECT_NAME}
+         src/main.cpp
++        src/VolumetricScenes/VolumetricDemoScene.cpp
++        src/VolumetricScenes/ForgottenShrineScene.cpp
+         src/CapturePresetScene.h
+         src/CapturePresetScene.cpp
+         src/SampleScene.cpp
+@@ -36,7 +38,8 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
  # Copy shaders to test app output directory
  add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
          COMMAND ${CMAKE_COMMAND} -E copy_directory
@@ -245,11 +256,12 @@
 +volumetrics_attach_demo(${PROJECT_NAME})
 --- a/test-app/src/main.cpp
 +++ b/test-app/src/main.cpp
-@@ -6,8 +6,10 @@
+@@ -6,8 +6,11 @@
  #include "BistroScene.h"
  #include "CapturePresetScene.h"
  #include "TerrainScene.h"
-+#include "VolumetricDemoScene.h"
++#include "VolumetricScenes/VolumetricDemoScene.h"
++#include "VolumetricScenes/ForgottenShrineScene.h"
 +#include <string_view>
  
 -int main()
@@ -257,12 +269,10 @@
  {
      spdlog::info("[TestApp] Starting");
  
-@@ -16,6 +18,26 @@
-     {
-         spdlog::error("[TestApp] Application::Initialize() failed — aborting");
+@@ -18,6 +21,37 @@ int main()
          return -1;
-+    }
-+
+     }
+
 +    VolumetricDemoScene volumetricScene;
 +    const bool volumetricOk = volumetricScene.Setup();
 +    if (argc > 1 && std::string_view(argv[1]) == "--volumetric-validate")
@@ -281,14 +291,34 @@
 +            return app.ValidateVolumetrics(bistro, "build/bistro-volumetric-validation") ? 0 : 1;
 +        app.Run(std::vector<Scene*>{&bistro});
 +        return 0;
-     }
- 
++    }
++
++    ForgottenShrineScene shrine;
++    const bool shrineOk = shrine.Setup();
++    const std::string_view option = argc > 1 ? argv[1] : "";
++    if (!shrineOk) spdlog::error("[TestApp] ForgottenShrineScene::Setup() failed");
++    if (option == "--shrine-demo")
++    {
++        if (!shrineOk) return 1;
++        app.Run(shrine);
++        return 0;
++    }
++
      TerrainScene terrainScene;
-@@ -52,6 +74,7 @@
+     BistroScene bistroScene;
+     CapturePresetScene captureBaseline(CapturePresetKind::Baseline);
+@@ -52,11 +86,13 @@ int main()
      if (captureDenseGridOk) scenes.push_back(&captureDenseGrid);
      if (captureMaterialSweepOk) scenes.push_back(&captureMaterialSweep);
      if (captureCullingOk) scenes.push_back(&captureCulling);
 +    if (volumetricOk) scenes.push_back(&volumetricScene);
++    if (shrineOk) scenes.push_back(&shrine);
  
      for (std::size_t i = 0; i < scenes.size(); ++i)
          spdlog::info("[TestApp] Press {} for {}", i + 1, scenes[i]->GetName());
+
+     if (!scenes.empty())
+-        app.Run(scenes, 0);
++        app.Run(scenes, option == "--shrine" && shrineOk ? scenes.size() - 1 : 0);
+     else
+         spdlog::error("[TestApp] No scenes were available to run");

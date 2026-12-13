@@ -272,6 +272,9 @@ void Application::RunFrame(Scene &scene,
     // which EndFrame unbinds to.
     m_renderer->RebindHdrFramebuffer();
     scene.OnPostRender();
+    // Keep panel edits local to scenes that supply their own fog settings.
+    auto* local = dynamic_cast<VolumetricSceneSettings*>(&scene);
+    if (local) local->SwapWith(*m_ui);
     m_renderer->RenderVolumetrics(sub, m_ui->volumetric);
     // RenderPostProcess immediately binds its own FBOs and reads the HDR texture
     // by GL texture ID, so the HDR FBO being bound here is not a problem.
@@ -301,6 +304,9 @@ void Application::RunFrame(Scene &scene,
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
     }
 
+    if (m_input->IsKeyPressed(GLFW_KEY_V))
+        CycleVolumetricMode(m_ui->volumetric);
+    if (local) local->SwapWith(*m_ui);
     glfwSwapBuffers(m_window);
 }
 
@@ -641,10 +647,6 @@ void Application::Run(const std::vector<Scene *> &scenes, std::size_t initialIdx
 
 void Application::RunHotKeys()
 {
-    if (m_input->IsKeyPressed(GLFW_KEY_V))
-    {
-        CycleVolumetricMode(m_ui->volumetric);
-    }
     if (m_input->IsKeyPressed(GLFW_KEY_F11))
     {
         ToggleFullscreen();

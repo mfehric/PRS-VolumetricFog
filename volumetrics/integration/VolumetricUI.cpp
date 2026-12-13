@@ -1,8 +1,16 @@
 #include "VolumetricUI.h"
+#include "ui/RendererUI.h"
 #include <algorithm>
 #include <thread>
 #include <imgui.h>
 #include <spdlog/spdlog.h>
+
+void VolumetricSceneSettings::SwapWith(RendererUI& ui)
+{
+    std::swap(ui.volumetric, fog);
+    std::swap(ui.bloomRadius, bloomRadius);
+    std::swap(ui.bloomThreshold, bloomThreshold);
+}
 
 void CycleVolumetricMode(VolumetricSettings& fog)
 {
@@ -85,6 +93,6 @@ void DrawVolumetricPanel(VolumetricSettings& volumetric, const VolumetricStats& 
         } else ImGui::TextWrapped("GPU rendering; CPU does not integrate the fog.");
         ImGui::Text("CPU pass wall time: %.2f ms", timing.totalCpuMs);
     }
-    ImGui::TextWrapped("V: Normal / CPU / GPU. Scenes: Volumetric: Window shafts.");
+    ImGui::TextWrapped("V: Normal / CPU / GPU");
 }
 

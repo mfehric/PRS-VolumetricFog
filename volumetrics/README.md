@@ -10,7 +10,7 @@ Nisu dodani OpenMP, radne niti, SIMD kerneli ni optimizacije računanja.
 | `VolumetricCPU` (SHARED) | Jedina kompajlirana CPU implementacija `VolumetricCPU::Integrate` | C++20, GLM 1.0.1, C++ runtime |
 | `VolumetricFog` (SHARED) | OpenGL pass, depth/shadow readback, CPU/GPU izbor, upload, HDR spajanje i mjerenja | CPU DLL, hostov GLAD target i aktivan GL kontekst |
 | `VolumetricBenchmark` | Samostalan EXE za CPU računanje | CPU DLL; tokom rada nema OpenGL/GLFW/ImGui zavisnosti |
-| `integration/` | Host adapter, UI, validacija, demo scena i mali patch originalnog renderera | Postojeći RendererLib, GLFW, ImGui, stb |
+| `integration/` | Host adapter, UI, validacija i patch originalnog renderera | Postojeći RendererLib, GLFW, ImGui, stb |
 | `assets/` | Dva volumetrijska fragment shadera | GPU backend i compositing |
 
 Matematika je u `src/Lighting.cpp`; javni tipovi i eksportovana funkcija su u
@@ -124,10 +124,11 @@ Pregledani original je
 Naš početni projekat je
 [`mfehric/PRS-VolumetricFog`, `04a6048`](https://github.com/mfehric/PRS-VolumetricFog/commit/04a6048b3e78593b1a28efbc339a51fdcbb598ef).
 Izvan volumetrijskih izmjena rendererov `src` odgovara originalu. Potrebni su
-samo hookovi u 11 postojećih fajlova; kompletna implementacija dolazi iz ovog
-foldera. Ne prenositi stare izmjene ray marchinga i shadera pojedinačno.
+hookovi u 11 postojećih fajlova. Scena s prozorima i The Forgotten Shrine nalaze se u
+`opengl-forward-renderer/test-app/src/VolumetricScenes/`. Resursi svetišta su u
+`opengl-forward-renderer/assets/shrine/`. Nijedna scena se ne kompajlira u DLL.
 
-1. Prenijeti samo folder `volumetrics/` ili ga ostaviti kao susjedni projekat.
+1. Zadržati ovaj repozitorij uz čistu kopiju renderera. Skripta čita oba foldera scena iz našeg renderera. Ako su na drugoj lokaciji, proslijediti `-SceneSource <putanja-do-našeg-renderera>`.
 2. Na čistom originalu primijeniti `integration/upstream.patch`, npr. iz ovog repoa:
 
 ```powershell
@@ -137,9 +138,10 @@ cmake --build C:/putanja/original-build --parallel 6
 ctest --test-dir C:/putanja/original-build --output-on-failure
 ```
 
-Skripta prvo provjerava patch i ne kreira commit. Patch je vezan za navedeni
+Skripta provjerava patch i odredišne foldere prije izmjena, primjenjuje patch
+i kopira scene i resurse. Ne kreira commit. Patch je vezan za navedeni
 upstream; kod drugih verzija `git apply --check` može zahtijevati prilagodbu.
-`Integration.cmake` registruje adapter, UI/validaciju, demo, linkove i kopiranje
+`Integration.cmake` registruje adapter, UI/validaciju, linkove i kopiranje
 resursa/DLL-ova. CMake dodaje modul nakon definisanja hostovih zavisnosti.
 
 Host hookovi daju passu HDR framebuffer, kameru, directional light i postojeće

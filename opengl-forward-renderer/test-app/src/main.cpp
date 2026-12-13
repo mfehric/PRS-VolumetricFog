@@ -6,7 +6,8 @@
 #include "BistroScene.h"
 #include "CapturePresetScene.h"
 #include "TerrainScene.h"
-#include "VolumetricDemoScene.h"
+#include "VolumetricScenes/VolumetricDemoScene.h"
+#include "VolumetricScenes/ForgottenShrineScene.h"
 #include <string_view>
 
 int main(int argc, char** argv)
@@ -37,6 +38,17 @@ int main(int argc, char** argv)
         if (std::string_view(argv[1]) == "--bistro-validate")
             return app.ValidateVolumetrics(bistro, "build/bistro-volumetric-validation") ? 0 : 1;
         app.Run(std::vector<Scene*>{&bistro});
+        return 0;
+    }
+
+    ForgottenShrineScene shrine;
+    const bool shrineOk = shrine.Setup();
+    const std::string_view option = argc > 1 ? argv[1] : "";
+    if (!shrineOk) spdlog::error("[TestApp] ForgottenShrineScene::Setup() failed");
+    if (option == "--shrine-demo")
+    {
+        if (!shrineOk) return 1;
+        app.Run(shrine);
         return 0;
     }
 
@@ -75,12 +87,13 @@ int main(int argc, char** argv)
     if (captureMaterialSweepOk) scenes.push_back(&captureMaterialSweep);
     if (captureCullingOk) scenes.push_back(&captureCulling);
     if (volumetricOk) scenes.push_back(&volumetricScene);
+    if (shrineOk) scenes.push_back(&shrine);
 
     for (std::size_t i = 0; i < scenes.size(); ++i)
         spdlog::info("[TestApp] Press {} for {}", i + 1, scenes[i]->GetName());
 
     if (!scenes.empty())
-        app.Run(scenes, 0);
+        app.Run(scenes, option == "--shrine" && shrineOk ? scenes.size() - 1 : 0);
     else
         spdlog::error("[TestApp] No scenes were available to run");
 
