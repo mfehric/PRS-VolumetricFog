@@ -21,9 +21,10 @@ sa sjenama. Lampioni i svjetla uz stepenice koriste lokalna svjetla renderera.
 Samo ova scena crta njihov sjaj i snopove pomoću prozirnih slojeva uz provjeru
 dubine. Efekat prati gustoću i albedo magle, ali ne računa volumetrijske sjene
 lokalnih izvora i ne ulazi u mjerenje CPU integracije.
-Voda koristi animirane odsjaje, a magla je homogena. Svi modeli
-nastaju u rendereru, a [teksture](opengl-forward-renderer/assets/shrine/CREDITS.md)
-su uključene u repozitorij.
+Voda koristi animirane odsjaje, a magla je homogena. Oči duhova imaju kratke
+crvene snopove u magli. U šumi se kroz maglu vide oči životinjskih silueta.
+[Popis modela, tekstura i efekata](DOCS/Izvori/the-forgotten-shrine.md)
+navodi izvore i kôd koji generiše objekte.
 
 ## Pokretanje volumetrijskog demoa
 

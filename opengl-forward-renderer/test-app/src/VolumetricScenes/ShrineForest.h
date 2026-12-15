@@ -6,6 +6,7 @@ namespace shrine
 class Forest
 {
     Geometry& g;
+    std::vector<V> trunks;
     static constexpr unsigned sides=12;
 
     void foliage(V center, float size, Surface s)
@@ -45,6 +46,7 @@ class Forest
 
     void tree(V p, float height, bool maple, bool bare)
     {
+        trunks.push_back(p);
         const float r=height*g.range(.015f,.032f);
         V lean{g.range(-1.2f,1.2f),0,g.range(-.85f,.85f)};
         // Finish the rings in one contiguous run after generating all branches.
@@ -99,6 +101,28 @@ class Forest
 
 public:
     explicit Forest(Geometry& geometry) : g(geometry) {}
+
+    // Place a silhouette beside the nearest actual trunk, even when the
+    // random distribution produces slightly different trees on another host.
+    V besideTree(float x,float z,float side) const
+    {
+        V p{x,0,z};
+        float best=1.e9f;
+        for (V trunk : trunks)
+        {
+            float dx=trunk.x-x,dz=trunk.z-z;
+            float distance=dx*dx+dz*dz;
+            if (distance<best)
+            {
+                best=distance;
+                p=trunk;
+            }
+        }
+        V towardBridge=glm::normalize(V{-p.x,0,-6.f-p.z});
+        p+=side*.91f*glm::cross(Y,towardBridge)-.23f*towardBridge;
+        p.y=elevation(p.x,p.z)-.34f;
+        return p;
+    }
 
     void build()
     {

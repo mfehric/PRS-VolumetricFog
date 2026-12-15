@@ -124,62 +124,86 @@ struct Architecture : Geometry
         if (lit) light(at(1.62f),lanternGold,4,4);
     }
 
-    // A pivoting brass searchlight on a stone pedestal. The glass, casing
-    // and spotlight all use the same optical axis and front plane.
-    void projector(V foot, V direction)
+    // A stone toro with solid sides. Only the round paper window faces
+    // the bridge. Its centre is also the origin of the single warm shaft.
+    void shrineLamp(V foot, V direction)
     {
-        const V axis=glm::normalize(direction);
-        const V right=glm::normalize(glm::cross(Y,axis));
-        const V up=glm::cross(axis,right);
-        const V pivot=foot+Y*1.82f;
-        const V lens=pivot+axis*.32f;
+        const V front=glm::normalize(V{direction.x,0,direction.z});
+        const V right=glm::cross(Y,front);
+        auto at=[&](float x,float y,float z){return foot+right*x+Y*y+front*z;};
+        auto slab=[&](Surface s,float y,float width,float h,float depth,float z=0.f){
+            beam(s,at(-width*.5f,y,z),at(width*.5f,y,z),h,depth);
+        };
+        auto band=[&](Surface s,float y,float h,float r0,float r1){
+            pole(s,foot+Y*y,foot+Y*(y+h),r0,r1,16);
+        };
+        slab(Moss,.11f,.91f,.31f,.91f);
+        slab(Stone,.31f,.74f,.12f,.74f);
+        band(Stone,.37f,.14f,.36f,.21f);
+        band(Stone,.51f,.62f,.21f,.17f);
+        band(Moss,1.13f,.13f,.17f,.37f);
+        slab(Stone,1.31f,.85f,.12f,.85f);
+        slab(Moss,1.40f,.96f,.08f,.96f);
+        slab(Stone,1.79f,.71f,.70f,.63f,-.04f);
 
-        box(Moss,foot+Y*.12f,{.84f,.32f,.84f});
-        box(Stone,foot+Y*.33f,{.61f,.14f,.61f});
-        pole(Stone,foot+Y*.37f,foot+Y*1.22f,.245f,.17f,12);
-        box(Stone,foot+Y*1.27f,{.68f,.16f,.68f});
-        beam(Iron,pivot-right*.39f-Y*.44f,pivot+right*.39f-Y*.44f,.095f,.23f);
         for (float side : {-1.f,1.f})
         {
-            V hinge=pivot+right*(side*.341f);
-            beam(Iron,hinge-Y*.44f,hinge+Y*.056f,.09f,.15f,right);
-            pole(Brass,pivot+right*(side*.2f),pivot+right*(side*.398f),.081f,.081f,16);
-            pole(Brass,pivot+right*(side*.398f),pivot+right*(side*.42f),.081f,0,16);
+            for (float z : {-.31f,.31f})
+                beam(Stone,at(.325f*side,1.43f,z),at(.325f*side,2.15f,z),.096f,.096f,right);
+            // A recessed diamond motif on each blind side panel.
+            V center=at(.358f*side,1.79f,0);
+            for (float sign : {-1.f,1.f})
+                for (float edge : {-1.f,1.f})
+                    beam(Brass,center+Y*(sign*.18f),center+front*(edge*.15f),.024f,.026f,right);
         }
 
-        // Surface of revolution. Closing the rear and recessing the lens
-        // behind the rim keeps the sides dark, including from the stairs.
-        auto shell=[&](Surface s,float z0,float r0,float z1,float r1){
-            auto& m=batches[s];
-            constexpr int sides=32;
-            for (int j=0;j<=sides;++j)
-            {
-                float a=tau*(j%sides)/sides;
-                V radial=right*std::cos(a)+up*std::sin(a);
-                V n=glm::normalize(radial*(z1-z0)+axis*(r0-r1));
-                glm::vec4 tangent{glm::cross(axis,radial),1};
-                auto i=m.VertexCount();
-                for (auto zr : {glm::vec2{z0,r0},glm::vec2{z1,r1}})
-                {
-                    float z=zr.x, r=zr.y;
-                    glm::vec2 uv=.5f+glm::vec2(std::cos(a),std::sin(a))*(r/.45f);
-                    m.vertices.push_back({lens+axis*z+radial*r,n,uv,tangent});
-                }
-                if (!j) continue;
-                if (r0>0) m.indices.insert(m.indices.end(),{i-2,i,i+1});
-                if (r1>0) m.indices.insert(m.indices.end(),{i-2,i+1,i-1});
-            }
+        quad(Amber,at(-.27f,1.52f,.278f),at(.27f,1.52f,.278f),
+                   at(.27f,2.06f,.278f),at(-.27f,2.06f,.278f));
+        const V window=at(0,1.79f,.355f);
+        auto rim=[&](int i,float radius,float z=0.f){
+            float a=tau*(i%40)/40;
+            V r=right*std::cos(a)+Y*std::sin(a);
+            if (radius==0) radius=.35f/std::max(std::abs(std::sin(a)),std::abs(std::cos(a)));
+            return window+r*radius+front*z;
         };
-        shell(Iron,-.76f,0,-.71f,.18f);
-        shell(Brass,-.71f,.18f,-.66f,.215f);
-        shell(Iron,-.66f,.215f,-.29f,.255f);
-        shell(Brass,-.29f,.255f,-.25f,.27f);
-        shell(Iron,-.25f,.27f,-.04f,.305f);
-        shell(Brass,-.04f,.305f,.055f,.31f);
-        shell(Brass,.055f,.31f,.055f,.268f);
-        shell(Iron,.055f,.268f,-.022f,.243f);
-        shell(Amber,-.022f,.243f,0,0);
-        shaft("Shrine projector",lens,axis,{1,.64f,.34f},29,11.f,9.f);
+        for (int i=0;i<40;++i)
+        {
+            int j=i+1;
+            quad(Stone,rim(i,0),rim(j,0),rim(j,.26f),rim(i,.26f));
+            quad(Brass,rim(i,.26f),rim(j,.26f),rim(j,.231f),rim(i,.231f));
+            quad(Brass,rim(i,.231f),rim(j,.231f),rim(j,.225f,-.078f),rim(i,.225f,-.078f));
+        }
+        for (float x : {-.134f,0.f,.134f})
+            beam(Timber,at(x,1.55f,.30f),at(x,2.03f,.30f),.018f,.024f,right);
+        slab(Timber,1.71f,.49f,.018f,.021f,.31f);
+        slab(Stone,2.16f,.86f,.12f,.86f);
+
+        // Square roof, corners swept upwards, with a moss-covered lip.
+        for (V n : {front,right,-front,-right})
+        {
+            auto roof=[&](float u,float t){
+                float r=.13f+.56f*t;
+                float h=2.22f+.34f*(1-t)*(1-t)+.14f*t*t*u*u*u*u;
+                return foot+Y*h+r*(n+glm::cross(Y,n)*u);
+            };
+            for (int i=-8;i<8;++i)
+            {
+                float a=i/8.f,b=(i+1)/8.f;
+                for (int j=0;j<6;++j)
+                {
+                    float t=j/6.f,s=(j+1)/6.f;
+                    quad(Stone,roof(a,s),roof(b,s),roof(b,t),roof(a,t));
+                }
+                V l=roof(a,1),r=roof(b,1);
+                quad(Moss,l-Y*.09f,r-Y*.09f,r,l);
+                quad(Stone,r-Y*.09f,l-Y*.09f,foot+Y*2.13f,foot+Y*2.13f);
+            }
+        }
+        slab(Moss,2.56f,.32f,.08f,.32f);
+        band(Stone,2.60f,.12f,.095f,.16f);
+        band(Stone,2.72f,.11f,.16f,.085f);
+        band(Moss,2.83f,.15f,.085f,0);
+        shaft("Shrine lantern",window,direction,{1,.54f,.22f},29,11.f,9.f);
     }
 
     // Stair landing and bridge share the last deck elevation.
@@ -272,7 +296,7 @@ struct Architecture : Geometry
             box(Iron,p+V{sign*1.71f,3.45f,.55f},{.034f,.56f,.034f});
             lantern(p+V{sign*1.71f,2.68f,.55f},1.45f,Red);
             light(p+V{sign*1.71f,2.73f,1},lanternRed,12,5);
-            projector(shrineBase+V{sign*2.92f,0,-.4f},{sign*.38f,-.083f,1});
+            shrineLamp(shrineBase+V{sign*2.92f,0,-.4f},{sign*.38f,-.083f,1});
         }
         // A tiled roof with raised corners, ridge caps and a second upper tier.
         for(float k : {1.f,.68f})
