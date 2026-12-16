@@ -1,0 +1,175 @@
+{
+  "accessors": [
+    {
+      "bufferView": 0,
+      "byteOffset": 0,
+      "componentType": 5126,
+      "normalized": false,
+      "count": 14700,
+      "type": "VEC3",
+      "max": [
+        0.2549704611301422,
+        0.6879370212554932,
+        0.9568943381309509
+      ],
+      "min": [
+        -0.2537825405597687,
+        -0.685947060585022,
+        -0.9503782391548157
+      ]
+    },
+    {
+      "bufferView": 1,
+      "byteOffset": 0,
+      "componentType": 5126,
+      "normalized": false,
+      "count": 14700,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "byteOffset": 0,
+      "componentType": 5126,
+      "normalized": false,
+      "count": 14700,
+      "type": "VEC2",
+      "max": [
+        0.9995773434638977,
+        0.999600887298584
+      ],
+      "min": [
+        0.0004226542660035193,
+        0.00039905309677124023
+      ]
+    },
+    {
+      "bufferView": 3,
+      "byteOffset": 0,
+      "componentType": 5125,
+      "normalized": false,
+      "count": 58488,
+      "type": "SCALAR"
+    }
+  ],
+  "asset": {
+    "generator": "pygltflib@v1.16.5",
+    "version": "2.0"
+  },
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 176400,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 176400,
+      "byteLength": 176400,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 352800,
+      "byteLength": 117600,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 470400,
+      "byteLength": 233952,
+      "target": 34963
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 704352,
+      "uri": "black-wolf.bin"
+    }
+  ],
+  "images": [
+    {
+      "name": "diffuse",
+      "uri": "diffuse.jpg"
+    },
+    {
+      "name": "orm",
+      "uri": "orm.jpg"
+    },
+    {
+      "name": "normal",
+      "uri": "normal.jpg"
+    }
+  ],
+  "materials": [
+    {
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallicFactor": 1.0,
+        "roughnessFactor": 1.0,
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 1
+        }
+      },
+      "normalTexture": {
+        "index": 2
+      },
+      "emissiveFactor": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alphaMode": "OPAQUE",
+      "doubleSided": false
+    }
+  ],
+  "meshes": [
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "mode": 4,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "Mesh"
+    }
+  ],
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "source": 0
+    },
+    {
+      "source": 1
+    },
+    {
+      "source": 2
+    }
+  ]
+}

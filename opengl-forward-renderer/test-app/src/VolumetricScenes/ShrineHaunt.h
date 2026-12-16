@@ -262,22 +262,9 @@ inline V haunt(Geometry& g, const Forest& forest, Geometry& head, Geometry& hair
     pumpkin(g,{-1.88f,.85f,5.0f},.21f,.16f);
     pumpkin(g,{1.12f,1.02f,-20.57f},.37f,.09f);
     pumpkin(g,{4.79f,1.02f,-20.58f},.29f,-.64f);
-    auto watcher=[&](V base,float scale,float tilt){
-        Spirit ghost{g,eyes,base,scale,tilt,-.115f*base.x};
-        ghost.robe();
-        ghost.head(g);
-    };
-    watcher({3.4f,1.04f,5.87f},1.04f,-.086f);
-    watcher({-4.56f,.53f,-6.8f},1.03f,.12f);
     Spirit guard{g,eyes,doorway,1.07f,-.054f,restYaw};
     guard.robe();
     Spirit{head,eyes,guard.base,guard.scale,guard.tilt,guard.yaw}.head(hair,true);
-
-    forestSpirit(g,eyes,{-7.6f,.59f,-19.5f},1.12f);
-    forestSpirit(g,eyes,{-13.9f,.61f,-10.4f},.91f);
-    forestSpirit(g,eyes,{11.9f,.58f,-16.5f},1.28f);
-    forestSpirit(g,eyes,{14.5f,.93f,-4.7f},.86f);
-    forestSpirit(g,eyes,{9.3f,.67f,2.2f},1.08f);
 
     // Lower profiles in the second row of trees leave just the eyes above
     // the brush when seen from the bridge.

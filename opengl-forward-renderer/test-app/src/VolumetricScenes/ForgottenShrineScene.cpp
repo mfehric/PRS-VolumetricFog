@@ -2,6 +2,7 @@
 #include "ShrineArchitecture.h"
 #include "ShrineForest.h"
 #include "ShrineHaunt.h"
+#include "ShrineModels.h"
 #include "assets/AssetImporter.h"
 #include "core/ShaderProgram.h"
 #include "core/Texture2D.h"
@@ -217,6 +218,7 @@ bool ForgottenShrineScene::Setup()
     Geometry head,hair;
     std::vector<Gaze> eyes;
     m_headPivot=haunt(g,forest,head,hair,eyes);
+    const auto models=shrineModels(g,eyes);
     environment(g);
     m_haze=std::make_unique<Mesh>(lanternSheets(GetLights(),eyes));
     m_gatePoint=g.gatePoint;
@@ -285,6 +287,57 @@ bool ForgottenShrineScene::Setup()
     hairItem.meshMulti=upload(hair.batches[Void],"Shrine spirit hair");
     hairItem.material=m_hair;
     AddObject(hairItem);
+
+    // Every group uses a single texture set, including the seven rock shapes.
+    // Keep one mesh and material alive for all placements of the same asset.
+    for (const auto& group : models)
+    {
+        const std::string name=group.name;
+        const std::string folder="assets/shrine/models/"+name+"/";
+        const auto model=AssetImporter::LoadModel(folder+name+".gltf");
+        if (!model.IsValid() || model.materials.empty()) return false;
+        m_meshes.push_back(model.mesh);
+        const auto& maps=model.materials.front();
+        const bool fern=name=="fern_02";
+        auto shader=fern ? AssetImporter::LoadShader("assets/shaders/mesh.vert","assets/shrine/fern.frag") : mesh;
+        if (!shader || !shader->IsValid()) return false;
+        auto material=std::make_unique<MaterialInstance>(fern ? std::make_shared<Material>(shader) : pbr);
+        material->SetName(name);
+        material->SetVec4("u_TintColor",glm::vec4(group.tint,1));
+        material->SetFloat("u_NormalScale",.74f);
+        material->SetFloat("u_RoughnessValue",1.f);
+        material->SetFloat("u_MetallicValue",0.f);
+        auto bind=[&](const char* slot,const std::string& file,TextureColorSpace space=TextureColorSpace::Linear){
+            if (file.empty()) return false;
+            auto texture=AssetImporter::LoadTexture(file,space);
+            if (!texture) return false;
+            material->SetTexture(slot,texture);
+            return true;
+        };
+        if (!bind(TextureSlot::Albedo,maps.diffusePath,TextureColorSpace::sRGB) ||
+            !bind(TextureSlot::Normal,maps.normalPath)) return false;
+        // The renderer reads glTF ORM channels through its packed map slot.
+        const bool packed=name!="rock_moss_set_02";
+        material->SetBool("u_IsPackedMetalRough",packed);
+        if (!bind(packed ? TextureSlot::SpecularGlossiness : TextureSlot::Roughness,
+                  maps.metallicRoughnessPath)) return false;
+        if (fern && !bind(TextureSlot::AO,folder+"alpha.png")) return false;
+        for (const auto& placement : group.placements)
+        {
+            if (placement.part>=model.mesh->SubMeshCount()) return false;
+            RenderItem item;
+            item.meshMulti=model.mesh.get();
+            item.subMeshIndex=placement.part;
+            item.material=material.get();
+            item.transform.SetTranslation(placement.origin);
+            item.transform.SetScale(V{placement.scale});
+            item.transform.SetRotation(glm::angleAxis(placement.yaw,Y));
+            // The shared shadow pass cannot sample the fern cutout mask.
+            item.flags.castShadow=!fern;
+            AddObject(item);
+        }
+        m_materials.push_back(std::move(material));
+    }
     return true;
 }
 

@@ -1,0 +1,175 @@
+{
+  "accessors": [
+    {
+      "bufferView": 0,
+      "byteOffset": 0,
+      "componentType": 5126,
+      "normalized": false,
+      "count": 14719,
+      "type": "VEC3",
+      "max": [
+        0.3619799017906189,
+        0.9493129253387451,
+        0.20470190048217773
+      ],
+      "min": [
+        -0.3625675439834595,
+        -0.9457167387008667,
+        -0.20532652735710144
+      ]
+    },
+    {
+      "bufferView": 1,
+      "byteOffset": 0,
+      "componentType": 5126,
+      "normalized": false,
+      "count": 14719,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "byteOffset": 0,
+      "componentType": 5126,
+      "normalized": false,
+      "count": 14719,
+      "type": "VEC2",
+      "max": [
+        0.9995759129524231,
+        0.9995737671852112
+      ],
+      "min": [
+        0.00042408821173012257,
+        0.00042623281478881836
+      ]
+    },
+    {
+      "bufferView": 3,
+      "byteOffset": 0,
+      "componentType": 5125,
+      "normalized": false,
+      "count": 59322,
+      "type": "SCALAR"
+    }
+  ],
+  "asset": {
+    "generator": "pygltflib@v1.16.5",
+    "version": "2.0"
+  },
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 176628,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 176628,
+      "byteLength": 176628,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 353256,
+      "byteLength": 117752,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 471008,
+      "byteLength": 237288,
+      "target": 34963
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 708296,
+      "uri": "ghost-woman-in-white-dress.bin"
+    }
+  ],
+  "images": [
+    {
+      "name": "diffuse",
+      "uri": "diffuse.jpg"
+    },
+    {
+      "name": "orm",
+      "uri": "orm.jpg"
+    },
+    {
+      "name": "normal",
+      "uri": "normal.jpg"
+    }
+  ],
+  "materials": [
+    {
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallicFactor": 1.0,
+        "roughnessFactor": 1.0,
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 1
+        }
+      },
+      "normalTexture": {
+        "index": 2
+      },
+      "emissiveFactor": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alphaMode": "OPAQUE",
+      "doubleSided": false
+    }
+  ],
+  "meshes": [
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "mode": 4,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "Mesh"
+    }
+  ],
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "source": 0
+    },
+    {
+      "source": 1
+    },
+    {
+      "source": 2
+    }
+  ]
+}

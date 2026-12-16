@@ -1,11 +1,36 @@
 # The Forgotten Shrine
 
-Svi 3D modeli u ovoj sceni izrađeni su ručno u C++ kodu. Pri učitavanju scene
-renderer generiše vrhove, normale, UV koordinate i indekse trokuta te spaja
-geometriju po materijalu. Scena ne učitava tuđe 3D modele. Preuzete su
-teksture drveta, kore i kamena.
+Scena kombinuje proceduralnu geometriju u C++ kodu i šest preuzetih modela.
+Svi modeli i teksture nalaze se u [assets/shrine](../../opengl-forward-renderer/assets/shrine/).
+Pri pokretanju nije potrebna mrežna veza.
 
-## Modeli i geometrija
+## Preuzeti modeli
+
+Mint i [Poly Haven](https://polyhaven.com/license) objavili su sljedeće modele
+pod licencom [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+Svaki link u prvoj koloni vodi na originalni model. Raspored, veličine,
+orijentacije i položaji očiju definisani su u
+[ShrineModels.h](../../opengl-forward-renderer/test-app/src/VolumetricScenes/ShrineModels.h).
+
+| Model i izvor | Broj u sceni | Položaj i prilagodbe |
+| --- | ---: | --- |
+| [Black Wolf · Mint](https://mint.gg/free-3d-models/black-wolf) | 5 | Na stijenama uz obalu. Crvene oči i sjaj u magli postavljeni su preko izvornih očiju. |
+| [Ghost Woman in White Dress · Mint](https://mint.gg/free-3d-models/ghost-woman-in-white-dress) | 2 | Jedan duh lebdi na početku mosta, drugi nad jezerom. Kroz kosu se vide crvene oči s kratkim snopovima. |
+| [Japanese Maple Tree · Mint](https://mint.gg/free-3d-models/japanese-maple-tree) | 4 | Uz prilaz, na otočiću i na udaljenijoj obali. |
+| [Red Japanese Maple · Mint](https://mint.gg/free-3d-models/red-japanese-maple) | 3 | Uz ulaz, na lijevoj obali i pokraj hrama. |
+| [Rock Moss Set 02 · Poly Haven](https://polyhaven.com/a/rock_moss_set_02) | 19 | Sedam oblika stijena na prilazu i uz vodu. Pet širih stijena služi kao oslonac vukovima. |
+| [Fern 02 · Poly Haven](https://polyhaven.com/a/fern_02) | 14 grupa | Četiri oblika paprati po grupi. Rastu uz stazu, na otočićima i uz stepenice. |
+
+Modeli iz Minta raspakovani su iz GLB datoteka u glTF, binarni zapis geometrije
+i izvorne JPG teksture. Poly Haven modeli koriste 1K mape. Stijene imaju zasebne
+oznake materijala da bi ih Assimp zadržao kao pojedinačne mreže. Sve koriste
+iste teksture. Paprat ima trokute okrenute na obje strane i zasebnu masku
+[alpha.png](../../opengl-forward-renderer/assets/shrine/models/fern_02/alpha.png).
+[fern.frag](../../opengl-forward-renderer/assets/shrine/fern.frag) odbacuje
+prozirne dijelove listova. Paprat prima sjene, a bacanje sjena je isključeno
+jer zajednički prolaz za sjene ne čita tu masku.
+
+## Proceduralni modeli i geometrija
 
 | Dio scene | Kako je izrađen | Izvorni kod |
 | --- | --- | --- |
@@ -13,11 +38,11 @@ teksture drveta, kore i kamena.
 | Torii kapije i most | Zakrivljene grede, uže s papirnim ukrasima, daske i ograde duž krivulje | [ShrineArchitecture.h](../../opengl-forward-renderer/test-app/src/VolumetricScenes/ShrineArchitecture.h) |
 | Rasvjeta | Viseći crveni i žuti lampioni, kamene lampe na prilazu i dvije lampe u stilu japanskog tōrō lampiona uz stepenice. Svaka od te dvije lampe ima jedan kružni prozor i jedan usmjereni snop | [ShrineArchitecture.h](../../opengl-forward-renderer/test-app/src/VolumetricScenes/ShrineArchitecture.h) |
 | Šuma i obala | Reljef, stijene, stabla, grane i krošnje nastaju pomoću funkcije visine i generatora sa stalnim početnim stanjem | [ShrineForest.h](../../opengl-forward-renderer/test-app/src/VolumetricScenes/ShrineForest.h) i [ShrineGeometry.h](../../opengl-forward-renderer/test-app/src/VolumetricScenes/ShrineGeometry.h) |
-| Duhovi i šumska stvorenja | Tri duha s maskama, kosom, naboranom odjećom i crvenim očima. Pet vukova uz obalu i deset uz udaljena stabla. Na istom mjestu u kodu nastaju i izrezbarene bundeve | [ShrineHaunt.h](../../opengl-forward-renderer/test-app/src/VolumetricScenes/ShrineHaunt.h) |
+| Čuvar hrama, udaljeni vukovi i bundeve | Lutka koja prati kameru, deset silueta s crvenim očima u dubini šume i šest izrezbarenih bundeva | [ShrineHaunt.h](../../opengl-forward-renderer/test-app/src/VolumetricScenes/ShrineHaunt.h) |
 | Kamena staza, opalo lišće i plutajući lampioni | Raspored ploča, listova i drvenih postolja na vodi | [ForgottenShrineScene.cpp](../../opengl-forward-renderer/test-app/src/VolumetricScenes/ForgottenShrineScene.cpp) |
 | Jezero i noćno nebo | Ploha vode i geometrija neba koriste shader koji računa valove, odsjaje, oblake i mjesečev disk | [night.frag](../../opengl-forward-renderer/assets/shrine/night.frag) |
 
-Jedan duh ima **18.295 vrhova i 31.700 trokuta**. Prethodna verzija imala je
+Lutka pred hramom ima **18.295 vrhova i 31.700 trokuta**. Prethodna verzija imala je
 3.644 vrha i 2.016 trokuta. Brojevi obuhvataju tijelo, odjeću, kosu, masku i
 oči u mrežama materijala, bez prozirnih slojeva za sjaj i snopove.
 

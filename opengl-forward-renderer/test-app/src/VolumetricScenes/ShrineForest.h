@@ -87,6 +87,7 @@ class Forest
             m.indices.insert(m.indices.end(),{base,base+j,base+j+1});
     }
 
+public:
     static float elevation(float x, float z)
     {
         float d=std::sqrt(x*x+(z+8)*(z+8));
@@ -99,7 +100,6 @@ class Forest
         return h;
     }
 
-public:
     explicit Forest(Geometry& geometry) : g(geometry) {}
 
     // Place a silhouette beside the nearest actual trunk, even when the
