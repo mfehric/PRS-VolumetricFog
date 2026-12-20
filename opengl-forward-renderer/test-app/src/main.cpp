@@ -8,6 +8,8 @@
 #include "TerrainScene.h"
 #include "VolumetricScenes/VolumetricDemoScene.h"
 #include "VolumetricScenes/ForgottenShrineScene.h"
+#include "VolumetricScenes/DrownedChapelScene.h"
+#include "VolumetricScenes/LastMileScene.h"
 #include <string_view>
 
 int main(int argc, char** argv)
@@ -41,6 +43,22 @@ int main(int argc, char** argv)
         return 0;
     }
 
+    LastMileScene road;
+    if (argc > 1 && std::string_view(argv[1]) == "--last-mile-demo")
+    {
+        if (!road.Setup()) return 1;
+        app.Run(road);
+        return 0;
+    }
+
+    DrownedChapelScene chapel;
+    if (argc > 1 && std::string_view(argv[1]) == "--chapel-demo")
+    {
+        if (!chapel.Setup()) return 1;
+        app.Run(chapel);
+        return 0;
+    }
+
     ForgottenShrineScene shrine;
     const bool shrineOk = shrine.Setup();
     const std::string_view option = argc > 1 ? argv[1] : "";
@@ -51,6 +69,12 @@ int main(int argc, char** argv)
         app.Run(shrine);
         return 0;
     }
+
+    const bool chapelOk = chapel.Setup();
+    if (!chapelOk) spdlog::error("[TestApp] DrownedChapelScene::Setup() failed");
+
+    const bool roadOk = road.Setup();
+    if (!roadOk) spdlog::error("[TestApp] LastMileScene::Setup() failed");
 
     TerrainScene terrainScene;
     BistroScene bistroScene;
@@ -87,13 +111,29 @@ int main(int argc, char** argv)
     if (captureMaterialSweepOk) scenes.push_back(&captureMaterialSweep);
     if (captureCullingOk) scenes.push_back(&captureCulling);
     if (volumetricOk) scenes.push_back(&volumetricScene);
-    if (shrineOk) scenes.push_back(&shrine);
+    std::size_t initial = 0;
+    if (shrineOk)
+    {
+        if (option == "--shrine") initial = scenes.size();
+        scenes.push_back(&shrine);
+    }
+    if (chapelOk)
+    {
+        if (option == "--chapel") initial = scenes.size();
+        scenes.push_back(&chapel);
+    }
 
-    for (std::size_t i = 0; i < scenes.size(); ++i)
+    if (roadOk)
+    {
+        if (option == "--last-mile") initial = scenes.size();
+        scenes.push_back(&road);
+    }
+
+    for (std::size_t i = 0; i < scenes.size() && i < 9; ++i)
         spdlog::info("[TestApp] Press {} for {}", i + 1, scenes[i]->GetName());
 
     if (!scenes.empty())
-        app.Run(scenes, option == "--shrine" && shrineOk ? scenes.size() - 1 : 0);
+        app.Run(scenes, initial);
     else
         spdlog::error("[TestApp] No scenes were available to run");
 

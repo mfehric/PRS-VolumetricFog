@@ -8,6 +8,8 @@ add_executable(${PROJECT_NAME}
         src/main.cpp
         src/VolumetricScenes/VolumetricDemoScene.cpp
         src/VolumetricScenes/ForgottenShrineScene.cpp
+        src/VolumetricScenes/DrownedChapelScene.cpp
+        src/VolumetricScenes/LastMileScene.cpp
         src/CapturePresetScene.h
         src/CapturePresetScene.cpp
         src/SampleScene.cpp
